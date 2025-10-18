@@ -1,0 +1,66 @@
+<s> ::= int <s1> | void <s2>
+<s1> ::= <func_define><s> | <main_func>
+<s2> ::= <func_define><s>
+
+//函数定义
+<func_define> ::= <ID>( <func_args> ){<statement_list>}
+<func_args> ::= <declaration_func_arg>|$
+<declaration_func_arg> ::= int <ID><declaration_func_arg_list>
+<declaration_func_arg_list> ::= ,<declaration_func_arg> | $
+
+//main函数
+<main_func> ::= main ( <main_func_args> ) {<statement_list>} 
+<main_func_args> ::= int <ID> , int <ID> | $
+<statement_list> ::= <statement> <statements>
+<statements> ::= <statement> <statements> | $
+
+//语句，包括ifelse，while语句块
+<statement> ::= <ID><temp_state>; | <return>; | <declaration>; |<if_state>|<while_state>| break | continue
+<temp_state> ::= (<arg_list>) | =<expression>
+<arg_list> ::= <expression><args> | $
+<args> ::= ,<expression><args>|$
+
+<if_state> ::= if ( <expression> ) { <statement_list> }<else_state>
+<else_state> ::= else{ <statement_list> } | $
+
+<while_state> ::= while(<expression>){ <statement_list> }
+
+//声明部分 todo：新增连续声明和赋初值
+<declaration> ::= <type> <declaration_list>
+<declaration_list> ::= <declaration_state><declarations>
+<declarations> ::= , <declaration_state><declarations>|$
+<declaration_state> ::= <ID><assign_state>
+<assign_state> ::= =<expression>| $
+<type> ::= <type_a><type_c>
+<type_a> ::= int
+<type_c> ::= $
+
+//表达式部分 todo: 新增单目运算符！- ~，和逻辑运算符&&，||
+<expression> ::= <temp_expr01><logic_or_expr>  //会进行一个判断，通过比对ID确定是不是函数调用
+
+<func_call> ::= <ID>(<func_arg_list>)
+<func_arg_list> ::= <expression><func_args>|$
+<func_args> ::= ,<expression><func_args> | $
+
+<temp_expr01> ::= <temp_expr02><logic_and_expr>
+<temp_expr02> ::= <temp_expr0><bit_expr0>
+<temp_expr0>::=<temp_expr1><bit_expr1>
+<temp_expr1> ::= <temp_expr2><bit_expr2>
+<temp_expr2> ::= <temp_expr3><equal_expr>
+<temp_expr3> ::= <temp_expr4><relation_expr>
+<temp_expr4> ::= <temp_expr5><additive_expr>
+<temp_expr5> ::= <temp_expr6><mul_expr>
+<temp_expr6> ::= !<temp_expr7> | -<temp_expr7> | ~<temp_expr7>|<temp_expr7>
+<temp_expr7> ::= (<expression>) | <ID> | <DIGHT>|<func_call> //会进行一个判断，通过比对ID确定是不是函数调用
+
+<mul_expr> ::= *<temp_expr6><mul_expr> | /<temp_expr6><mul_expr>|%<temp_expr6><mul_expr>|$
+<additive_expr> ::= +<temp_expr5><additive_expr> | -<temp_expr5><additive_expr> | $
+<relation_expr> ::= > <temp_expr4><relation_expr> | <<temp_expr4><relation_expr>|>=<temp_expr4><relation_expr>|<=<temp_expr4><relation_expr> | $
+<equal_expr> ::= ==<temp_expr3><equal_expr> | != <temp_expr3><equal_expr> | $
+<bit_expr2> ::= & <temp_expr2><bit_expr2> | $
+<bit_expr1> ::= ^ <temp_expr1><bit_expr1> |  $
+<bit_expr0> ::= | <temp_expr0><bit_expr0>|$
+<logic_and_expr> ::= && <temp_expr02><logic_and_expr>|$
+<logic_or_expr> ::= || <temp_expr01><logic_or_expr>|$
+
+<return> ::= return <expression>
